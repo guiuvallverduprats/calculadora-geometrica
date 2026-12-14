@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a35">
+  <title>Calculadora geomètrica del Guiu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17213b;
+      --muted: #68738c;
+      --primary: #4967e8;
+      --primary-dark: #354fc5;
+      --line: #e6eaf2;
+      --surface: #ffffff;
+      --bg: #f4f6fb;
+      --shadow: 0 16px 45px rgba(27, 42, 84, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(99, 125, 255, .13), transparent 30rem),
+        radial-gradient(circle at 95% 15%, rgba(52, 190, 173, .10), transparent 25rem),
+        var(--bg);
+    }
+    button, input { font: inherit; }
+    .shell { width: min(1080px, calc(100% - 36px)); margin: 0 auto; padding: 46px 0 56px; }
+    header { text-align: center; margin-bottom: 32px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border: 1px solid #dfe5ff; border-radius: 999px; background: #fff;
+      color: var(--primary-dark); font-size: .78rem; font-weight: 750; letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 17px 0 9px; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.055em; line-height: 1.05; }
+    .intro { margin: 0 auto; max-width: 580px; color: var(--muted); line-height: 1.65; font-size: 1.02rem; }
+    .panel {
+      background: rgba(255,255,255,.92); border: 1px solid rgba(226,231,242,.9);
+      border-radius: 25px; box-shadow: var(--shadow); padding: clamp(20px, 4vw, 34px);
+    }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 20px; }
+    h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.025em; }
+    .hint { margin: 5px 0 0; color: var(--muted); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .shape-card {
+      --accent: #4967e8;
+      --tint: #eef1ff;
+      min-height: 190px; text-align: left; padding: 17px; border: 1px solid var(--line);
+      border-radius: 19px; background: #fff; cursor: pointer; color: var(--ink);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .shape-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 25px rgba(30,45,90,.09); }
+    .shape-card:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid rgba(73,103,232,.28); outline-offset: 3px; }
+    .shape-card .art {
+      height: 104px; display: grid; place-items: center; border-radius: 14px; background: var(--tint); margin-bottom: 14px;
+    }
+    .shape-card svg { width: 115px; height: 88px; overflow: visible; }
+    .shape-card strong { display: block; font-size: 1rem; }
+    .shape-card small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; }
+    .detail { display: none; max-width: 680px; margin: 0 auto; }
+    .detail.active { display: block; animation: appear .24s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .back {
+      border: 0; background: transparent; color: var(--primary-dark); padding: 4px 0;
+      font-weight: 700; cursor: pointer; margin-bottom: 18px;
+    }
+    .detail-title { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .detail-icon { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 17px; background: #eef1ff; font-size: 1.8rem; }
+    .detail-title h2 { font-size: 1.55rem; }
+    .detail-title p { margin: 5px 0 0; color: var(--muted); font-size: .9rem; }
+    .mode-switch { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 20px; }
+    .mode-switch button {
+      border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 12px;
+      padding: 10px 13px; font-weight: 700; cursor: pointer;
+    }
+    .mode-switch button.selected { background: #eef1ff; border-color: #bfcaff; color: var(--primary-dark); }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field label { display: block; font-size: .88rem; font-weight: 700; margin-bottom: 8px; }
+    .field input {
+      width: 100%; padding: 14px 14px; border: 1px solid #dfe4ee; border-radius: 12px;
+      background: #fbfcff; color: var(--ink); transition: border .15s, box-shadow .15s;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(73,103,232,.1); outline: none; }
+    .actions { display: flex; gap: 11px; margin-top: 23px; }
+    .calculate {
+      border: 0; border-radius: 12px; background: var(--primary); color: white; padding: 14px 22px;
+      font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px rgba(73,103,232,.22);
+    }
+    .calculate:hover { background: var(--primary-dark); }
+    .result {
+      display: none; margin-top: 22px; padding: 19px 20px; border: 1px solid #cfeee4;
+      border-radius: 16px; background: #f0fbf7;
+    }
+    .result.show { display: block; animation: appear .2s ease both; }
+    .result h3 { margin: 0 0 12px; color: #176b54; font-size: .95rem; }
+    .result-line { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid #d9f0e8; }
+    .result-line span { color: #46675e; }
+    .result-line strong { color: #145c49; font-variant-numeric: tabular-nums; text-align: right; }
+    .error { display: none; margin-top: 15px; padding: 12px 14px; border-radius: 12px; background: #fff1f0; color: #a3332d; font-size: .9rem; }
+    .error.show { display: block; }
+    footer { text-align: center; margin-top: 23px; color: #8992a6; font-size: .8rem; }
+    @media (max-width: 720px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shell { padding-top: 30px; } }
+    @media (max-width: 440px) {
+      .shell { width: min(100% - 22px, 1080px); }
+      .panel { padding: 17px; border-radius: 20px; }
+      .grid { gap: 10px; }
+      .shape-card { min-height: 166px; padding: 12px; }
+      .shape-card .art { height: 90px; }
+      .fields { grid-template-columns: 1fr; gap: 13px; }
+      .section-heading { display: block; }
+      .result-line { align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <span class="eyebrow">✦ Eina de matemàtiques</span>
+      <h1>Calculadora geomètrica</h1>
+      <p class="intro">Tria una figura, introdueix les mesures i calcula'n l'àrea, el perímetre o el volum de manera senzilla.</p>
+    </header>
+
+    <section class="panel" aria-live="polite">
+      <div id="home">
+        <div class="section-heading">
+          <div>
+            <h2>Quina figura vols calcular?</h2>
+            <p class="hint">Selecciona una de les sis figures geomètriques.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <button class="shape-card" style="--accent:#4967e8;--tint:#eef1ff" data-shape="square">
+            <span class="art"><svg viewBox="0 0 120 90"><rect x="29" y="9" width="62" height="62" rx="3" fill="#6682f3" stroke="#304bbd" stroke-width="2.5"/></svg></span>
+            <strong>Quadrat</strong><small>Costat · àrea i perímetre</small>
+          </button>
+          <button class="shape-card" style="--accent:#20a779;--tint:#e9f8f1" data-shape="rectangle">
+            <span class="art"><svg viewBox="0 0 120 90"><rect x="13" y="20" width="94" height="48" rx="3" fill="#52c69a" stroke="#16845e" stroke-width="2.5"/></svg></span>
+            <strong>Rectangle</strong><small>Base i altura</small>
+          </button>
+          <button class="shape-card" style="--accent:#d69b19;--tint:#fff7df" data-shape="rhombus">
+            <span class="art"><svg viewBox="0 0 120 90"><polygon points="60,7 105,43 60,79 15,43" fill="#f3c64e" stroke="#b9840c" stroke-width="2.5"/></svg></span>
+            <strong>Rombe</strong><small>Diagonals i costat</small>
+          </button>
+          <button class="shape-card" style="--accent:#e27b31;--tint:#fff0e5" data-shape="circle">
+            <span class="art"><svg viewBox="0 0 120 90"><circle cx="60" cy="44" r="34" fill="#f5a15e" stroke="#c45c19" stroke-width="2.5"/><line x1="60" y1="44" x2="94" y2="44" stroke="#8e431b" stroke-width="2.5"/><circle cx="60" cy="44" r="2.8" fill="#8e431b"/></svg></span>
+            <strong>Cercle</strong><small>Radi · àrea i perímetre</small>
+          </button>
+          <button class="shape-card" style="--accent:#9862bd;--tint:#f5edfb" data-shape="triangle">
+            <span class="art"><svg viewBox="0 0 120 90"><polygon points="18,75 105,75 48,9" fill="#bd91dc" stroke="#8047a8" stroke-width="2.5"/></svg></span>
+            <strong>Triangle</strong><small>Dues opcions de càlcul</small>
+          </button>
+          <button class="shape-card" style="--accent:#278dbb;--tint:#e9f6fc" data-shape="cylinder">
+            <span class="art"><svg viewBox="0 0 120 90"><path d="M25 22 C25 5 95 5 95 22 L95 68 C95 85 25 85 25 68 Z" fill="#77c4e5" stroke="#267da5" stroke-width="2.5"/><ellipse cx="60" cy="22" rx="35" ry="12" fill="#a5dcf2" stroke="#267da5" stroke-width="2.5"/><path d="M25 68 C25 52 95 52 95 68" fill="none" stroke="#267da5" stroke-width="2.5"/></svg></span>
+            <strong>Cilindre</strong><small>Radi i altura · àrea i volum</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="detail" class="detail">
+        <button class="back" id="back">← Tornar a les figures</button>
+        <div class="detail-title">
+          <div class="detail-icon" id="detailIcon">▰</div>
+          <div><h2 id="detailName">Figura</h2><p id="detailDescription">Introdueix les mesures.</p></div>
+        </div>
+        <div id="triangleModes" class="mode-switch" hidden>
+          <button type="button" data-mode="base" class="selected">Base i altura</button>
+          <button type="button" data-mode="angle">Angle i hipotenusa</button>
+        </div>
+        <form id="calcForm">
+          <div id="fields" class="fields"></div>
+          <div class="actions"><button class="calculate" type="submit">Calcular resultats <span aria-hidden="true">→</span></button></div>
+        </form>
+        <div id="error" class="error" role="alert"></div>
+        <div id="result" class="result" aria-live="polite">
+          <h3>Resultats del càlcul</h3>
+          <div id="resultLines"></div>
+        </div>
+      </div>
+    </section>
+    <footer>Calculadora geomètrica del Guiu · Les mesures es calculen amb els valors que introdueixes.</footer>
+  </main>
+
+  <script>
+    const definitions = {
+      square: { name: "Quadrat", icon: "▦", description: "Introdueix la mesura del costat.", fields: [["costat","Mesura del costat"]] },
+      rectangle: { name: "Rectangle", icon: "▭", description: "Introdueix la base i l'altura.", fields: [["base","Mesura de la base"],["altura","Mesura de l'altura"]] },
+      rhombus: { name: "Rombe", icon: "◇", description: "Introdueix les dues diagonals i el costat.", fields: [["major","Diagonal major"],["menor","Diagonal menor"],["costat","Mesura del costat"]] },
+      circle: { name: "Cercle", icon: "◯", description: "Introdueix la mesura del radi.", fields: [["radi","Mesura del radi"]] },
+      triangle: { name: "Triangle", icon: "△", description: "Tria com vols calcular el triangle.", fields: [] },
+      cylinder: { name: "Cilindre", icon: "▤", description: "Introdueix el radi i l'altura.", fields: [["radi","Mesura del radi"],["altura","Mesura de l'altura"]] }
+    };
+    const home = document.getElementById("home");
+    const detail = document.getElementById("detail");
+    const fields = document.getElementById("fields");
+    const result = document.getElementById("result");
+    const resultLines = document.getElementById("resultLines");
+    const errorBox = document.getElementById("error");
+    const triangleModes = document.getElementById("triangleModes");
+    let currentShape = null;
+    let triangleMode = "base";
+
+    document.querySelectorAll(".shape-card").forEach(card => {
+      card.addEventListener("click", () => openShape(card.dataset.shape));
+    });
+    document.getElementById("back").addEventListener("click", () => {
+      detail.classList.remove("active");
+      home.style.display = "block";
+      clearMessages();
+    });
+    document.querySelectorAll("[data-mode]").forEach(button => {
+      button.addEventListener("click", () => {
+        triangleMode = button.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("selected", b === button));
+        renderFields();
+        clearMessages();
+      });
+    });
+
+    function openShape(shape) {
+      currentShape = shape;
+      const d = definitions[shape];
+      document.getElementById("detailName").textContent = d.name;
+      document.getElementById("detailIcon").textContent = d.icon;
+      document.getElementById("detailDescription").textContent = d.description;
+      home.style.display = "none";
+      detail.classList.add("active");
+      triangleModes.hidden = shape !== "triangle";
+      triangleMode = "base";
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("selected", b.dataset.mode === triangleMode));
+      renderFields();
+      clearMessages();
+    }
+
+    function renderFields() {
+      let list = definitions[currentShape].fields;
+      if (currentShape === "triangle") {
+        list = triangleMode === "base"
+          ? [["base","Mesura de la base"],["altura","Mesura de l'altura"],["costat1","Primer costat"],["costat2","Segon costat"]]
+          : [["hipotenusa","Mesura de la hipotenusa"],["angle","Angle en graus"]];
+      }
+      fields.innerHTML = "";
+      list.forEach(([key,label]) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+        const lab = document.createElement("label");
+        lab.htmlFor = "field-" + key;
+        lab.textContent = label;
+        const input = document.createElement("input");
+        input.id = "field-" + key;
+        input.name = key;
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.placeholder = "Escriu un valor";
+        input.autocomplete = "off";
+        input.required = true;
+        wrapper.append(lab,input);
+        fields.append(wrapper);
+      });
+    }
+
+    function readValue(key) {
+      const input = fields.querySelector(`[name="${key}"]`);
+      const raw = input ? input.value.trim().replace(",", ".") : "";
+      const number = Number(raw);
+      if (!raw || !Number.isFinite(number)) throw new Error("Introdueix un valor numèric vàlid a tots els camps.");
+      if (number <= 0) throw new Error("Les mesures han de ser positives.");
+      return number;
+    }
+    function rounded(value) { return String(Math.round((value + Number.EPSILON) * 1000) / 1000); }
+    function showResults(items) {
+      resultLines.innerHTML = "";
+      items.forEach(([label,value]) => {
+        const line = document.createElement("div");
+        line.className = "result-line";
+        const name = document.createElement("span");
+        const number = document.createElement("strong");
+        name.textContent = label;
+        number.textContent = rounded(value);
+        line.append(name,number);
+        resultLines.append(line);
+      });
+      result.classList.add("show");
+      errorBox.classList.remove("show");
+    }
+    function clearMessages() {
+      result.classList.remove("show");
+      errorBox.classList.remove("show");
+      resultLines.innerHTML = "";
+    }
+
+    document.getElementById("calcForm").addEventListener("submit", event => {
+      event.preventDefault();
+      clearMessages();
+      try {
+        let output = [];
+        const pi = Math.PI;
+        switch (currentShape) {
+          case "square": {
+            const c = readValue("costat");
+            output = [["Àrea", c ** 2],["Perímetre", c * 4]];
+            break;
+          }
+          case "rectangle": {
+            const b = readValue("base"), h = readValue("altura");
+            output = [["Àrea", b * h],["Perímetre", 2 * (b + h)]];
+            break;
+          }
+          case "rhombus": {
+            const major = readValue("major"), minor = readValue("menor"), c = readValue("costat");
+            output = [["Àrea", (major * minor) / 2],["Perímetre", c * 4]];
+            break;
+          }
+          case "circle": {
+            const r = readValue("radi");
+            output = [["Àrea", pi * r ** 2],["Perímetre", 2 * pi * r]];
+            break;
+          }
+          case "triangle": {
+            if (triangleMode === "base") {
+              const b = readValue("base"), h = readValue("altura"), c1 = readValue("costat1"), c2 = readValue("costat2");
+              output = [["Àrea", (b * h) / 2],["Perímetre", b + c1 + c2]];
+            } else {
+              const hyp = readValue("hipotenusa"), angle = readValue("angle");
+              if (angle >= 90) throw new Error("L'angle ha de ser inferior a 90 graus.");
+              const radians = angle * pi / 180;
+              const cat1 = hyp * Math.sin(radians), cat2 = hyp * Math.cos(radians);
+              output = [["Catet 1", cat1],["Catet 2", cat2],["Àrea", (cat1 * cat2) / 2],["Perímetre", hyp + cat1 + cat2]];
+            }
+            break;
+          }
+          case "cylinder": {
+            const r = readValue("radi"), h = readValue("altura");
+            output = [["Àrea total", 2 * pi * r * (r + h)],["Volum", pi * r ** 2 * h]];
+            break;
+          }
+        }
+        showResults(output);
+      } catch (error) {
+        errorBox.textContent = error.message || "Comprova les mesures introduïdes.";
+        errorBox.classList.add("show");
+      }
+    });
+  </script>
+</body>
+</html>
